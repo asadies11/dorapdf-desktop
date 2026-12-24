@@ -21,8 +21,9 @@
   badge.className = 'da-badge'; badge.type = 'button';
   var paintBadge = function () {
     var on = navigator.onLine;
+    document.documentElement.classList.toggle('da-max', isMax());
     badge.classList.toggle('max', isMax());
-    badge.innerHTML = isMax() ? '<i></i>Max' + (on ? '' : ' · Offline') : '<i></i>Free · Get Max';
+    badge.innerHTML = isMax() ? '<i></i>Max' : '<i></i>Get Max'; badge.title = isMax() ? (on ? 'Max is on' : 'Max · offline') : 'Free version · tap to get Max';
   };
   var nr = document.querySelector('nav .nr');
   var pill = document.querySelector('.dd-pill'); if (pill) pill.remove();
@@ -31,8 +32,9 @@
   addEventListener('online', paintBadge); addEventListener('offline', paintBadge);
   badge.onclick = function () { openSheet(); };
 
-  fetch('https://api.dorapdf.com/desktop/pricing', { cache: 'no-store' }).then(function (r) { return r.json(); })
-    .then(function (j) { if (j.android && j.android.usd > 0) { PRICE = j.android; if (sheet) render(); } }).catch(function () {});
+  var PAY = { nayapay: '03134768757 · Asad Masroor', pkr: 1399, payoneer: '' };
+  fetch('https://api.dorapdf.com/app/pay-info', { cache: 'no-store' }).then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.usd > 0) { PRICE = { usd: j.usd, days: j.days }; PAY = j; if (sheet) render(); } }).catch(function () {});
 
   // ---------- profile sheet
   var sheet = null, packMsg = '';
@@ -73,13 +75,16 @@
         '<div class="da-msg" id="daMsg">' + esc(st.message && st.key ? st.message : '') + '</div>' +
         '<button class="da-btn g" id="daAct">Activate</button>';
     }
+    if (pending()) body += '<div class="da-note da-pend" id="daPend"></div>';
     body += '<div class="da-foot">Device ID ' + esc((st.device || '').slice(0, 8).toUpperCase()) + ' · v' + esc(D.info().version) + ' · <a id="daHelp">help</a></div>';
     c.innerHTML = head + body;
     c.querySelector('.da-x').onclick = closeSheet;
     c.querySelector('#daHelp').onclick = function () { D.open('mailto:info@dorapdf.com?subject=DoraPDF%20Android&body=Device%20ID:%20' + (st.device || '')); };
     var q = function (id) { return c.querySelector('#' + id); };
-    if (q('daBuy')) q('daBuy').onclick = function () { D.open(st.state === 'expired' && st.renewUrl ? st.renewUrl : 'https://dorapdf.com/download/#android'); };
-    if (q('daRenew')) q('daRenew').onclick = function () { D.open(st.renewUrl || 'https://dorapdf.com/download/#android'); };
+    if (q('daBuy')) q('daBuy').onclick = function () { renderPay(st.state === 'expired' && st.key ? st.key : ''); };
+    if (q('daRenew')) q('daRenew').onclick = function () { renderPay(st.key || ''); };
+    var pend = pending();
+    if (pend && q('daPend')) q('daPend').textContent = '⏳ Your payment is being checked. Max turns on here by itself when it is confirmed.';
     if (q('daKey')) q('daKey').oninput = function (e) {
       var v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^DORA/, '').slice(0, 16);
       e.target.value = v ? 'DORA-' + v.match(/.{1,4}/g).join('-') : '';
@@ -119,6 +124,115 @@
       setTimeout(function () { window.__doraToast && window.__doraToast('Max is on. Download the offline pack so every tool works without internet.', [['Open', openSheet]]); }, 1500);
     }
   } catch (e) {}
+
+  // ---------- in-app payment (NayaPay / Payoneer) → key emailed, Max turns on here by itself
+  function pending() { try { return JSON.parse(localStorage.getItem('daClaim') || 'null'); } catch (e) { return null; } }
+  function shrink(file) {
+    return new Promise(function (ok) {
+      var r = new FileReader();
+      r.onload = function () { var i = new Image(); i.onload = function () { var k = Math.min(1, 1400 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .8)); }; i.onerror = function () { ok(''); }; i.src = r.result; };
+      r.readAsDataURL(file);
+    });
+  }
+  function renderPay(renewKey) {
+    if (!sheet) return;
+    var c = sheet.querySelector('.da-card'), method = 'nayapay', shot = '';
+    var email = ''; try { email = localStorage.getItem('daEmail') || ''; } catch (e) {}
+    c.innerHTML = '<div class="da-top"><b class="da-plan max">Max</b><button class="da-x" aria-label="Close">✕</button></div>' +
+      '<h3>' + (renewKey ? 'Renew Max' : 'Get Max') + ' · $' + esc(PRICE.usd) + '</h3><p>' + per(PRICE.days) + ' · offline tools, no ads, 2 Android devices. No new download: Max turns on in this app.</p>' +
+      (PAY.payoneer ? '<div class="da-seg"><button class="on" data-m="nayapay">NayaPay (Pakistan)</button><button data-m="payoneer">Card / Payoneer</button></div>' : '') +
+      '<ol class="da-steps" id="daStN"><li>Send <b>Rs ' + esc(PAY.pkr) + '</b> by NayaPay to <b class="mono">' + esc(PAY.nayapay) + '</b></li><li>Enter the transaction ID and attach the payment screenshot.</li><li>We confirm within a few hours. Max turns on here by itself and your key is emailed.</li></ol>' +
+      '<ol class="da-steps" id="daStP" hidden><li>Pay <b>USD ' + esc(PRICE.usd) + '</b> on the <a id="daPyn">secure payment page</a>.</li><li>Enter the payment reference and attach a screenshot.</li><li>We confirm within a few hours. Max turns on here by itself.</li></ol>' +
+      '<input class="da-in" id="daEmail" type="email" placeholder="Your email (we send your key here)" value="' + esc(email) + '" autocomplete="email">' +
+      '<input class="da-in" id="daTid" placeholder="NayaPay transaction ID (10 to 12 characters)" autocomplete="off">' +
+      '<input type="file" id="daShotIn" accept="image/*" hidden><button class="da-btn g" id="daShot" type="button">📷 Attach payment screenshot</button>' +
+      '<label class="da-chk"><input type="checkbox" id="daAgree"><span>I agree to the <a id="daTerms">Terms</a>. Max is for my own use on up to 2 Android devices. Payments are not refundable once the key is issued.</span></label>' +
+      '<div class="da-msg" id="daPMsg"></div><button class="da-btn" id="daSend">Submit payment</button><button class="da-link" id="daBack">Back</button>';
+    var q = function (id) { return c.querySelector('#' + id); };
+    c.querySelector('.da-x').onclick = closeSheet;
+    q('daBack').onclick = render;
+    q('daTerms').onclick = function () { D.open('https://dorapdf.com/terms/'); };
+    if (q('daPyn')) q('daPyn').onclick = function () { if (PAY.payoneer) D.open(PAY.payoneer); };
+    c.querySelectorAll('.da-seg button').forEach(function (b) { b.onclick = function () {
+      method = b.dataset.m; c.querySelectorAll('.da-seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      q('daStN').hidden = method !== 'nayapay'; q('daStP').hidden = method === 'nayapay';
+      q('daTid').placeholder = method === 'nayapay' ? 'NayaPay transaction ID (10 to 12 characters)' : 'Payoneer payment ID / reference';
+    }; });
+    q('daShot').onclick = function () { q('daShotIn').click(); };
+    q('daShotIn').onchange = async function (e) { var f = e.target.files[0]; if (!f) return; shot = await shrink(f); q('daShot').textContent = shot ? '✓ Screenshot attached' : '⚠️ Could not read that picture'; };
+    q('daSend').onclick = async function () {
+      var m = q('daPMsg'), b = q('daSend'), em = q('daEmail').value.trim(), tid = q('daTid').value.trim();
+      m.className = 'da-msg';
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { m.textContent = 'Enter your email. Your key is sent there.'; return; }
+      if (!tid) { m.textContent = 'Enter the transaction ID.'; return; }
+      if (!shot) { m.textContent = 'Attach the payment screenshot.'; return; }
+      if (!q('daAgree').checked) { m.textContent = 'Please tick the box to accept the terms.'; return; }
+      if (!navigator.onLine) { m.textContent = 'Connect to the internet to send the payment details.'; return; }
+      b.disabled = true; b.textContent = 'Sending…';
+      try {
+        var r = await fetch('https://api.dorapdf.com/app/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: em, txn: tid, method: method, shot: shot, device: D.status().device, key: renewKey || '', model: navigator.userAgent.slice(0, 60) }) });
+        var j = await r.json();
+        if (!r.ok || !j.ok) throw new Error(j.error || 'Could not send. Please try again.');
+        try { localStorage.setItem('daEmail', em); localStorage.setItem('daClaim', JSON.stringify({ id: j.id, at: Date.now() })); } catch (e) {}
+        c.innerHTML = '<div class="da-top"><b class="da-plan max">Max</b><button class="da-x" aria-label="Close">✕</button></div><h3>Payment received ✓</h3><p>' + esc(j.message) + '</p><button class="da-btn" id="daOk">OK</button>';
+        c.querySelector('.da-x').onclick = closeSheet; c.querySelector('#daOk').onclick = closeSheet;
+        startPoll();
+      } catch (e) { b.disabled = false; b.textContent = 'Submit payment'; m.textContent = e.message; }
+    };
+  }
+
+  var pollT = null;
+  async function checkClaim() {
+    var p = pending(); if (!p || !navigator.onLine) return;
+    try {
+      var r = await fetch('https://api.dorapdf.com/app/claim?id=' + encodeURIComponent(p.id) + '&device=' + encodeURIComponent(D.status().device), { cache: 'no-store' });
+      if (r.status === 404) { localStorage.removeItem('daClaim'); return; }
+      var j = await r.json();
+      if (j.status === 'rejected') {
+        localStorage.removeItem('daClaim');
+        window.__doraToast && window.__doraToast('⚠️ We could not confirm your payment. Please email info@dorapdf.com with your transaction ID.');
+      } else if (j.status === 'approved' && (j.key || j.renew)) {
+        localStorage.removeItem('daClaim'); clearInterval(pollT);
+        if (j.renew) { await D.refresh(); window.__doraToast && window.__doraToast('✓ Max renewed. Thank you!'); }
+        else { var a = await D.activate(j.key); if (!a.ok) window.__doraToast && window.__doraToast('Your key is ' + j.key + '. ' + (a.message || '')); }
+      }
+    } catch (e) {}
+  }
+  function startPoll() { clearInterval(pollT); pollT = setInterval(checkClaim, 60000); }
+  if (pending()) { setTimeout(checkClaim, 2500); startPoll(); }
+  addEventListener('online', checkClaim);
+
+  // ---------- favourites + recently used tools (where "No sign-up, no limits" is)
+  var LS = function (k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+  var SV = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  var toolsById = function () { var m = {}; try { TV.list.forEach(function (t) { m[t.id] = t; }); } catch (e) {} return m; };
+  function myTools() {
+    var host = document.querySelector('.hero-cards .hcard'); if (!host) return;
+    var T = toolsById(), fav = LS('daFav').filter(function (id) { return T[id]; }), rec = LS('daRecent').filter(function (id) { return T[id] && fav.indexOf(id) < 0; }).slice(0, 6);
+    var box = document.getElementById('daMine');
+    if (!fav.length && !rec.length) { if (box) box.remove(); host.style.display = ''; return; }
+    if (!box) { box = document.createElement('div'); box.id = 'daMine'; box.className = 'hcard da-mine'; host.parentNode.insertBefore(box, host); }
+    host.style.display = 'none';
+    var chip = function (id, star) { return '<button class="da-chip" data-t="' + esc(id) + '">' + (star ? '★ ' : '') + esc(T[id].name) + '</button>'; };
+    box.innerHTML = (fav.length ? '<div class="da-mh">★ Your favourite tools</div><div class="da-chips">' + fav.map(function (id) { return chip(id, true); }).join('') + '</div>' : '') +
+      (rec.length ? '<div class="da-mh">🕘 Recently used</div><div class="da-chips">' + rec.map(function (id) { return chip(id); }).join('') + '</div>' : '') +
+      (!fav.length ? '<div class="da-mhint">Tap ☆ on any tool to pin it here.</div>' : '') +
+      '<a href="#tools" class="da-all">All 160+ tools ↗</a>';
+    box.querySelectorAll('.da-chip').forEach(function (b) { b.onclick = function () { location.hash = 't-' + b.dataset.t; }; });
+  }
+  function starBtn() {
+    var m = location.hash.match(/^#t-([a-z0-9-]+)$/); var old = document.getElementById('daStar');
+    if (!m) { if (old) old.remove(); return; }
+    var id = m[1], rec = LS('daRecent').filter(function (x) { return x !== id; }); rec.unshift(id); SV('daRecent', rec.slice(0, 12));
+    var h = document.getElementById('tpTitle'); if (!h) return;
+    if (!old) { old = document.createElement('button'); old.id = 'daStar'; old.type = 'button'; h.parentNode.insertBefore(old, h.nextSibling); }
+    var paint = function () { var on = LS('daFav').indexOf(id) >= 0; old.className = 'da-star' + (on ? ' on' : ''); old.textContent = on ? '★ In your favourites' : '☆ Add to favourites'; };
+    old.onclick = function () { var f = LS('daFav'), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); else f.unshift(id); SV('daFav', f.slice(0, 12)); paint(); myTools(); };
+    paint();
+  }
+  addEventListener('hashchange', function () { setTimeout(function () { starBtn(); myTools(); }, 50); });
+  setTimeout(function () { starBtn(); myTools(); }, 300);
 
   // ---------- update check
   setTimeout(function () {

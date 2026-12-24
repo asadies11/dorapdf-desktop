@@ -125,6 +125,7 @@ public class MainActivity extends Activity {
         });
 
         lastMax = license.isMax();
+        setLauncherIcon(lastMax);
         lastOnline = isOnline();
         web.loadUrl(HOME);
         applyAds();
@@ -166,6 +167,21 @@ public class MainActivity extends Activity {
         boolean max = license.isMax();
         if (max != lastMax) { lastMax = max; web.loadUrl(HOME); }
         applyAds();
+        setLauncherIcon(max);
+    }
+
+    /** Golden launcher icon while Max is active. */
+    private void setLauncherIcon(boolean max) {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            android.content.ComponentName free = new android.content.ComponentName(this, getPackageName() + ".LauncherFree");
+            android.content.ComponentName gold = new android.content.ComponentName(this, getPackageName() + ".LauncherMax");
+            int on = android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, off = android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            boolean goldOn = pm.getComponentEnabledSetting(gold) == on;
+            if (goldOn == max) return;
+            pm.setComponentEnabledSetting(max ? gold : free, on, android.content.pm.PackageManager.DONT_KILL_APP);
+            pm.setComponentEnabledSetting(max ? free : gold, off, android.content.pm.PackageManager.DONT_KILL_APP);
+        } catch (Exception ignored) {}
     }
 
     // ------------------------------------------------------------------ ads (free mode only)
