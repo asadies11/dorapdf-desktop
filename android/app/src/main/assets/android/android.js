@@ -234,14 +234,34 @@
   addEventListener('hashchange', function () { setTimeout(function () { starBtn(); myTools(); }, 50); });
   setTimeout(function () { starBtn(); myTools(); }, 300);
 
-  // ---------- update check
-  setTimeout(function () {
+  // ---------- update check: tap Update → downloads inside the app → Android asks to install
+  function checkUpdate(manual) {
     if (!navigator.onLine) return;
-    fetch('https://dorapdf.com/android/latest.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    fetch('https://dorapdf.com/android/latest.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.version) return;
       var a = j.version.split('.').map(Number), b = D.info().version.split('.').map(Number), newer = false;
       for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) { newer = (a[i] || 0) > (b[i] || 0); break; } }
-      if (newer && window.__doraToast) window.__doraToast('A new DoraPDF version (' + j.version + ') is ready.', [['Update', function () { D.open(j.url || 'https://dorapdf.com/download/#android'); }]]);
+      if (!newer) { if (manual && window.__doraToast) window.__doraToast('✓ You have the latest version.'); return; }
+      showUpdate(j);
     }).catch(function () {});
-  }, 5000);
+  }
+  function showUpdate(j) {
+    var old = document.getElementById('daUpd'); if (old) return;
+    var bar = document.createElement('div'); bar.id = 'daUpd'; bar.className = 'da-upd';
+    bar.innerHTML = '<span>✦ DoraPDF ' + esc(j.version) + ' is ready' + (j.notes ? ': ' + esc(j.notes) : '.') + '</span><button class="go">Update</button><button class="x" aria-label="Later">✕</button>';
+    var txt = bar.children[0], go = bar.children[1];
+    bar.children[2].onclick = function () { bar.remove(); };
+    go.onclick = async function () {
+      if (!D.canSelfUpdate() || !j.apk) { D.open(j.url || 'https://dorapdf.com/download/#android'); return; }
+      go.disabled = true; txt.textContent = 'Downloading the update… 0%';
+      var r = await D.installUpdate(j.apk, j.sha256);
+      go.disabled = false;
+      if (r.ok) { txt.textContent = 'Tap Install on the next screen. Your Max plan and favourites stay.'; go.textContent = 'Install'; }
+      else { txt.textContent = '⚠️ ' + (r.message || 'Update failed.'); go.textContent = r.allow ? 'Update' : 'Try again'; }
+    };
+    document.body.appendChild(bar);
+  }
+  window.__doraUpd = function (pct) { var b = document.getElementById('daUpd'); if (b) b.children[0].textContent = 'Downloading the update… ' + pct + '%'; };
+  setTimeout(checkUpdate, 5000);
+  setInterval(checkUpdate, 6 * 3600 * 1000);
 })();

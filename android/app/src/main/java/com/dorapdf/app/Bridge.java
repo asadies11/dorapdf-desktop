@@ -84,6 +84,60 @@ public final class Bridge {
         });
     }
 
+    // ---------------------------------------------------------------- in-app update (site version only)
+    private volatile boolean updRunning = false;
+    private File updFile;
+    @JavascriptInterface public boolean canSelfUpdate() { return BuildConfig.SELF_UPDATE; }
+    @JavascriptInterface public void installUpdate(String url, String sha256, String cbId) {
+        if (!BuildConfig.SELF_UPDATE || url == null || !url.startsWith("https://dorapdf.com/")) { cb(cbId, "{\"ok\":false,\"message\":\"Updates come from the store.\"}"); return; }
+        if (updFile != null && updFile.exists()) { a.ui.post(() -> cb(cbId, startInstall())); return; }
+        if (updRunning) return;
+        updRunning = true;
+        a.io.execute(() -> {
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(15000); c.setReadTimeout(60000);
+                if (c.getResponseCode() != 200) throw new Exception("Download failed (" + c.getResponseCode() + ")");
+                long total = c.getContentLengthLong(), got = 0; int last = -1;
+                File dir = new File(a.getExternalFilesDir(null), "updates"); //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+                File f = new File(dir, "DoraPDF-update.apk");
+                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                try (java.io.InputStream in = c.getInputStream(); FileOutputStream o = new FileOutputStream(f)) {
+                    byte[] b = new byte[65536]; int n;
+                    while ((n = in.read(b)) > 0) {
+                        o.write(b, 0, n); md.update(b, 0, n); got += n;
+                        int pct = total > 0 ? (int) (got * 100 / total) : 0;
+                        if (pct != last) { last = pct; a.js("window.__doraUpd&&window.__doraUpd(" + pct + ")"); }
+                    }
+                }
+                StringBuilder hex = new StringBuilder(); for (byte x : md.digest()) hex.append(String.format("%02x", x));
+                if (sha256 != null && !sha256.isEmpty() && !hex.toString().equalsIgnoreCase(sha256)) { //noinspection ResultOfMethodCallIgnored
+                    f.delete(); throw new Exception("The download was damaged. Please try again.");
+                }
+                updFile = f;
+                updRunning = false;
+                a.ui.post(() -> cb(cbId, startInstall()));
+            } catch (Exception e) {
+                updRunning = false;
+                cb(cbId, "{\"ok\":false,\"message\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}");
+            }
+        });
+    }
+    private String startInstall() {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
+                a.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
+                return "{\"ok\":false,\"allow\":true,\"message\":\"Allow DoraPDF to install updates, then come back and tap Update again.\"}";
+            }
+            Uri u = FileProvider.getUriForFile(a, "com.dorapdf.app.files", updFile);
+            Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i);
+            return "{\"ok\":true}";
+        } catch (Exception e) { return "{\"ok\":false,\"message\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}"; }
+    }
+
     // ---------------------------------------------------------------- saving files to Downloads/DoraPDF
     private static final class Save { String name, mime; Uri uri; File file; OutputStream out; }
 

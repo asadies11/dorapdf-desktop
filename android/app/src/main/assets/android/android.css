@@ -86,3 +86,8 @@ html.is-android nav .nr { gap: 8px; }
 .da-badge { padding: 7px 11px; }
 #da-toast { width: min(480px, calc(100vw - 24px)); box-sizing: border-box; }
 #da-toast span { flex: 1; }
+.da-upd { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 99997; display: flex; gap: 10px; align-items: center; width: min(480px, calc(100vw - 24px)); box-sizing: border-box; padding: 11px 12px 11px 14px; border-radius: 14px; background: #1d1426; color: #f3eefc; border: 1px solid rgba(255,46,136,.45); box-shadow: 0 10px 30px rgba(0,0,0,.45); font: 500 13px/1.35 system-ui, sans-serif; }
+.da-upd span { flex: 1; }
+.da-upd .go { border: 0; border-radius: 10px; padding: 9px 14px; background: linear-gradient(110deg, #ff2e88, #9b3cff); color: #fff; font: 700 13px system-ui; }
+.da-upd .go:disabled { opacity: .6; }
+.da-upd .x { background: none; border: 0; color: #a79bb3; font-size: 16px; padding: 4px; }

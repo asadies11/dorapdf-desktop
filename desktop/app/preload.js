@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('doraDesktop', {
   web: (kind, params) => ipcRenderer.invoke('dora:web', kind, params),
   openExternal: (url) => ipcRenderer.invoke('dora:open', url),
   info: () => ipcRenderer.invoke('dora:info'),
+  update: () => ipcRenderer.invoke('dora:update'),
+  onUpdateProgress: (fn) => ipcRenderer.on('dora:update-progress', (_e, v) => fn(v)),
   license: {
     status: () => ipcRenderer.invoke('dora:lic:status'),
     activate: (key) => ipcRenderer.invoke('dora:lic:activate', key),

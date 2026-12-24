@@ -27,6 +27,8 @@
     online: function () { return A.online(); },
     info: function () { return parse(A.info()); },
     open: function (u) { A.openExternal(u); },
+    canSelfUpdate: function () { return !!(A.canSelfUpdate && A.canSelfUpdate()); },
+    installUpdate: function (url, sha) { return call('installUpdate', url, sha || ''); },
   };
 
   // Same shape as the desktop app's API, minus info() (Android does its own update check).

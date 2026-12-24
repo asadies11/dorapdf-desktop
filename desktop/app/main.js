@@ -10,6 +10,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { Readable } = require('node:stream');
+const { spawn } = require('node:child_process');
+const os = require('node:os');
 const license = require('./license');
 
 const DEV = !app.isPackaged;
@@ -301,6 +303,52 @@ async function showLicenseDialog() {
   }
 }
 
+// ------------------------------------------------------------------ one-click update (Windows installer)
+// Reads https://dorapdf.com/desktop/latest.json → { version, win: { url, sha256 } }, downloads the new
+// installer, checks its SHA-256, runs it silently and restarts DoraPDF. Other systems open the download page.
+let updating = false;
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function runUpdate(sender) {
+  const say = (o) => { try { if (!sender.isDestroyed()) sender.send('dora:update-progress', o); } catch (e) {} };
+  if (updating) return { ok: false, message: 'The update is already downloading.' };
+  updating = true;
+  try {
+    const j = await (await net.fetch('https://dorapdf.com/desktop/latest.json?t=' + Date.now(), { bypassCustomProtocolHandlers: true, cache: 'no-store' })).json();
+    if (!j || !newer(j.version, app.getVersion())) { updating = false; return { ok: false, message: 'You already have the latest version.' }; }
+    if (process.platform !== 'win32' || process.env.PORTABLE_EXECUTABLE_FILE || !j.win || !j.win.url || !j.win.sha256) {
+      shell.openExternal(j.url || 'https://dorapdf.com/download/'); updating = false; return { ok: true, opened: true };
+    }
+    const r = await net.fetch(j.win.url, { bypassCustomProtocolHandlers: true, redirect: 'follow' });
+    if (!r.ok || !r.body) throw new Error('Download failed (' + r.status + ')');
+    const total = +r.headers.get('content-length') || 0;
+    const dir = path.join(app.getPath('temp'), 'dorapdf-update'); fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, 'DoraPDF-Setup-' + j.version + '.exe');
+    const out = fs.createWriteStream(file), hash = crypto.createHash('sha256');
+    let got = 0, last = 0;
+    const reader = r.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const buf = Buffer.from(value); hash.update(buf); got += buf.length;
+      if (!out.write(buf)) await new Promise((ok) => out.once('drain', ok));
+      const pct = total ? Math.floor(got * 100 / total) : 0;
+      if (pct !== last) { last = pct; say({ stage: 'download', pct }); }
+    }
+    await new Promise((ok, bad) => out.end((e) => (e ? bad(e) : ok())));
+    if (hash.digest('hex') !== String(j.win.sha256).toLowerCase()) { try { fs.unlinkSync(file); } catch (e) {} throw new Error('The download was damaged. Please try again.'); }
+    say({ stage: 'install' });
+    // silent install over the current version, then start DoraPDF again
+    const child = spawn(file, ['/S', '--updated', '--force-run'], { detached: true, stdio: 'ignore', windowsHide: true });
+    child.unref();
+    setTimeout(() => app.quit(), 800);
+    return { ok: true };
+  } catch (e) {
+    updating = false;
+    return { ok: false, message: String(e.message || e) };
+  }
+}
+
 function buildMenu() {
   const isMac = process.platform === 'darwin';
   const tpl = [
@@ -312,7 +360,7 @@ function buildMenu() {
     { label: 'Help', submenu: [
       { label: 'DoraPDF website', click: () => shell.openExternal('https://dorapdf.com') },
       { label: 'License…', click: () => showLicenseDialog() },
-      { label: 'Download latest version', click: () => shell.openExternal('https://dorapdf.com/download/') },
+      { label: 'Check for updates', click: () => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript('window.__doraCheckUpdate && window.__doraCheckUpdate(true)').catch(() => {}); } },
       { label: 'About DoraPDF', click: () => dialog.showMessageBox(win, { type: 'info', title: 'DoraPDF',
         message: `DoraPDF Desktop ${app.getVersion()}`, detail: '160+ PDF, image and file tools.\nYour files never leave your computer.' }) },
     ] },
@@ -350,7 +398,8 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('dora:web', (_e, kind, params) => webTool(kind, params || {}));
   ipcMain.handle('dora:open', (_e, url) => { if (/^(https?:\/\/|mailto:)/i.test(url)) shell.openExternal(url); });
-  ipcMain.handle('dora:info', () => ({ version: app.getVersion(), platform: process.platform }));
+  ipcMain.handle('dora:info', () => ({ version: app.getVersion(), platform: process.platform, canUpdate: process.platform === 'win32' && !process.env.PORTABLE_EXECUTABLE_FILE }));
+  ipcMain.handle('dora:update', (e) => runUpdate(e.sender));
   ipcMain.handle('dora:lic:status', () => license.status());
   ipcMain.handle('dora:lic:activate', (_e, key) => license.activate(key));
   ipcMain.handle('dora:lic:refresh', () => license.refresh());
