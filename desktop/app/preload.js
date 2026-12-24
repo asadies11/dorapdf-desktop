@@ -1,0 +1,16 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('doraDesktop', {
+  isDesktop: true,
+  web: (kind, params) => ipcRenderer.invoke('dora:web', kind, params),
+  openExternal: (url) => ipcRenderer.invoke('dora:open', url),
+  info: () => ipcRenderer.invoke('dora:info'),
+  license: {
+    status: () => ipcRenderer.invoke('dora:lic:status'),
+    activate: (key) => ipcRenderer.invoke('dora:lic:activate', key),
+    refresh: () => ipcRenderer.invoke('dora:lic:refresh'),
+    enter: () => ipcRenderer.invoke('dora:lic:enter'),
+    dialog: () => ipcRenderer.invoke('dora:lic:dialog'),
+    open: (url) => ipcRenderer.invoke('dora:open', url),
+  },
+});

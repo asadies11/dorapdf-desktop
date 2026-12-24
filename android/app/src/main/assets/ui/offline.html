@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoraPDF</title>
+<script src="/android/shim.js"></script><link rel="stylesheet" href="/android/android.css">
+<style>
+body{margin:0;min-height:100vh;background:#0b0710;color:#f6f0fa;font-family:system-ui,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.w{max-width:420px;text-align:center}.ic{font-size:54px;margin-bottom:6px}h1{font-size:26px;margin:6px 0 8px}p{color:#b8acc4;line-height:1.55;margin:0 0 18px}
+.b{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(110deg,#ff2e88,#9b3cff);color:#fff;font:700 16px system-ui;margin-top:10px}
+.g{background:#2a2033}small{display:block;margin-top:18px;color:#7f7390}
+</style></head><body><div class="w">
+<div class="ic">📶</div><h1>You're offline</h1>
+<p>The free version of DoraPDF works online. <b>Max</b> works with no internet and has no ads.</p>
+<button class="b" id="max">Get Max · offline &amp; no ads</button>
+<button class="b g" id="retry">Try again</button>
+<small>Already have a key? Tap “Get Max” and enter it. You need internet once to activate.</small>
+</div>
+<script>
+document.getElementById('retry').onclick=()=>location.reload();
+document.getElementById('max').onclick=()=>{ /* re-use the profile sheet from android.js */
+  if(!window.__daLoaded){const s=document.createElement('script');s.src='/android/android.js';s.onload=()=>{window.__daLoaded=1;document.querySelector('.da-badge').click()};document.body.appendChild(s)}
+  else document.querySelector('.da-badge').click();
+};
+</script></body></html>

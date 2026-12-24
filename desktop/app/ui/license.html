@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activate DoraPDF</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0710;--card:#150e1c;--line:rgba(255,255,255,.1);--text:#f6f0fa;--mute:#a79bb3;--pink:#ff2e88;--violet:#9b3cff;--lime:#c8ff6a;--warn:#ffb03d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;user-select:none}
+body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(closest-side at 30% 30%,rgba(255,46,136,.28),transparent 70%),radial-gradient(closest-side at 70% 65%,rgba(155,60,255,.24),transparent 70%);filter:blur(50px);z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.08)}}
+.card{width:min(520px,92vw);padding:38px 36px 30px;border-radius:28px;background:linear-gradient(170deg,rgba(28,18,38,.92),rgba(14,9,20,.92));border:1px solid var(--line);box-shadow:0 40px 100px -30px #000,0 0 0 1px rgba(255,46,136,.08) inset;backdrop-filter:blur(14px);text-align:center;animation:in .6s cubic-bezier(.2,1.2,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(30px) scale(.96)}}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:Unbounded;font-weight:800;font-size:20px;letter-spacing:.03em}
+.logo i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:0 0 24px rgba(255,46,136,.6);display:grid;place-items:center;font-style:normal;font-size:17px}
+h1{font-family:Unbounded;font-size:26px;line-height:1.15;margin:22px 0 10px}
+p.lead{color:var(--mute);font-size:15px;line-height:1.55}
+.msg{margin-top:16px;padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.45;display:none;text-align:left}
+.msg.err{display:block;background:rgba(255,80,110,.1);border:1px solid rgba(255,80,110,.35);color:#ffb4c2}
+.msg.warn{display:block;background:rgba(255,176,61,.1);border:1px solid rgba(255,176,61,.35);color:#ffd18a}
+.msg.ok{display:block;background:rgba(200,255,106,.08);border:1px solid rgba(200,255,106,.35);color:var(--lime)}
+input{width:100%;margin-top:22px;padding:16px 18px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:600 18px/1 "Space Grotesk",monospace;letter-spacing:.12em;text-align:center;text-transform:uppercase;outline:none;transition:.2s;user-select:text}
+input::placeholder{letter-spacing:.08em;color:#6f647b;font-weight:500}
+input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,46,136,.18)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:16px;border-radius:15px;border:0;cursor:pointer;font:700 16px "Space Grotesk",sans-serif;color:#fff;background:linear-gradient(110deg,var(--pink),var(--violet));box-shadow:0 14px 40px -12px rgba(255,46,136,.7);transition:transform .15s,opacity .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.5;cursor:wait;transform:none}
+.btn.g{background:rgba(255,255,255,.05);border:1px solid var(--line);box-shadow:none;font-weight:600}
+.btn.g:hover{border-color:var(--pink)}
+.price{display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.price span{padding:7px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.price b{color:var(--text)}
+.sep{display:flex;align-items:center;gap:12px;margin:22px 0 4px;color:#6f647b;font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.foot{margin-top:22px;font-size:12px;color:#6f647b;line-height:1.6}
+.foot a{color:var(--mute);cursor:pointer;text-decoration:underline}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #fff6;border-top-color:#fff;animation:sp .8s linear infinite;display:none}
+.busy .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo"><i>D</i>DORAPDF</div>
+  <h1 id="title">Activate DoraPDF</h1>
+  <p class="lead" id="lead">Enter the license key from your purchase email. You only need internet for this step — after that DoraPDF works offline.</p>
+  <div class="msg" id="msg"></div>
+
+  <div id="keyBox">
+    <input id="key" placeholder="DORA-XXXX-XXXX-XXXX-XXXX" maxlength="29" spellcheck="false" autocomplete="off">
+    <button class="btn" id="act"><span class="spin"></span><span id="actT">Activate</span></button>
+  </div>
+
+  <div id="renewBox" hidden>
+    <button class="btn" id="renew">Renew — <span class="pz">$9.99</span> / <em class="pp" style="font-style:normal">3 months</em></button>
+    <button class="btn g" id="recheck"><span class="spin"></span><span>I’ve renewed — check again</span></button>
+    <button class="btn g" id="other">Use a different key</button>
+  </div>
+
+  <div id="buyBox">
+    <div class="sep">Don’t have a key?</div>
+    <button class="btn g" id="buy">Get DoraPDF — <span class="pz">$9.99</span></button>
+    <div class="price"><span><b class="pz">$9.99</b> for <em class="pp" style="font-style:normal">3 months</em></span><span>works offline on 2 devices</span></div>
+  </div>
+
+  <div class="foot">160+ PDF &amp; file tools · your files never leave your computer<br>
+    Need help? <a id="help">hello@dorapdf.com</a> · Computer ID <span id="dev"></span></div>
+</div>
+<script>
+const L = window.doraDesktop.license, $ = (id) => document.getElementById(id);
+let st = {};
+const show = (text, kind = 'err') => { const m = $('msg'); m.className = 'msg ' + (text ? kind : ''); m.textContent = text || ''; };
+let PRICE = { usd: 9.99, days: 90, txt: '$9.99 for 3 months' };
+const periodTxt = (d) => d % 30 === 0 ? (d / 30 === 1 ? 'month' : d / 30 + ' months') : d + ' days';
+function setPrice(p) {
+  if (!p || !(p.usd > 0) || !(p.days > 0)) return;
+  PRICE = { usd: p.usd, days: p.days, txt: '$' + p.usd + ' for ' + periodTxt(p.days) };
+  document.querySelectorAll('.pz').forEach((e) => e.textContent = '$' + p.usd);
+  document.querySelectorAll('.pp').forEach((e) => e.textContent = periodTxt(p.days));
+}
+/* current price comes from dorapdf.com when online, so it never goes stale in the app */
+fetch('https://api.dorapdf.com/desktop/pricing', { cache: 'no-store' }).then((r) => r.json()).then((j) => { setPrice(j.desktop); if (st.state) paint(st); }).catch(() => {});
+const fmt = (ms) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+
+function paint(s, note) {
+  st = s;
+  $('dev').textContent = (s.device || '').slice(0, 8).toUpperCase();
+  const expired = s.state === 'expired', clock = s.state === 'clock';
+  $('keyBox').hidden = expired || clock;
+  $('renewBox').hidden = !expired;
+  $('buyBox').hidden = expired || clock;
+  if (expired) {
+    $('title').textContent = 'Your plan has ended';
+    $('lead').textContent = `DoraPDF was paid until ${fmt(s.paidUntil)}. Renew for ${PRICE.txt} to unlock all tools again — your files and settings are safe.`;
+  } else if (clock) {
+    $('title').textContent = 'Check your date & time';
+    $('lead').textContent = s.message;
+  } else {
+    $('title').textContent = 'Activate DoraPDF';
+    if (s.key) $('key').value = s.key;
+  }
+  if (note) show(note.text, note.kind);
+}
+
+async function withBusy(btn, fn) { btn.disabled = true; btn.classList.add('busy'); try { return await fn(); } finally { btn.disabled = false; btn.classList.remove('busy'); } }
+
+$('key').addEventListener('input', (e) => {
+  let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^DORA/, '').slice(0, 16);
+  e.target.value = v ? 'DORA-' + v.match(/.{1,4}/g).join('-') : '';
+});
+$('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('act').click(); });
+$('act').onclick = () => withBusy($('act'), async () => {
+  const k = $('key').value.trim();
+  if (k.replace(/[^A-Z0-9]/gi, '').length < 20) return show('Please enter the full key, like DORA-ABCD-EFGH-JKLM-NPQR.');
+  show('');
+  const r = await L.activate(k);
+  if (r.ok) { show('Activated ✓ Opening DoraPDF…', 'ok'); setTimeout(() => L.enter(), 700); return; }
+  if (r.error === 'expired') return paint({ ...(await L.status()), state: 'expired', paidUntil: r.paidUntil || Date.now() }, { text: r.message, kind: 'warn' });
+  show(r.message);
+});
+$('recheck').onclick = () => withBusy($('recheck'), async () => {
+  const s = await L.refresh();
+  if (s.state === 'ok') { show('Renewed ✓ Opening DoraPDF…', 'ok'); setTimeout(() => L.enter(), 700); }
+  else show(s.serverMessage || 'We couldn’t see a renewal yet. If you just paid, wait a minute and try again.', 'warn');
+});
+$('renew').onclick = () => L.open(st.renewUrl || st.buyUrl);
+$('buy').onclick = () => L.open(st.buyUrl);
+$('other').onclick = () => { paint({ ...st, state: 'activate' }); $('key').value = ''; $('key').focus(); show(''); };
+$('help').onclick = () => L.open('mailto:hello@dorapdf.com?subject=DoraPDF%20Desktop%20license&body=Computer%20ID:%20' + (st.device || ''));
+
+(async () => {
+  const s = await L.status();
+  paint(s, s.message && s.state !== 'expired' && s.state !== 'clock' && s.key ? { text: s.message, kind: 'warn' } : null);
+  if (s.state === 'expired') {            // maybe they already renewed: check quietly
+    const r = await L.refresh();
+    if (r.state === 'ok') L.enter();
+  }
+  $('key').focus();
+})();
+</script>
+</body>
+</html>

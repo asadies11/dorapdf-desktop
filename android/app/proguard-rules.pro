@@ -1,0 +1,3 @@
+-keepclassmembers class com.dorapdf.app.Bridge { @android.webkit.JavascriptInterface <methods>; }
+-keep class org.bouncycastle.math.ec.rfc8032.** { *; }
+-dontwarn org.bouncycastle.**

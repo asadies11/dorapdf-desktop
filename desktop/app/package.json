@@ -1,0 +1,10 @@
+{
+  "name": "dorapdf-desktop",
+  "productName": "DoraPDF",
+  "version": "1.0.1",
+  "description": "DoraPDF desktop: 160+ PDF, image and file tools that work offline.",
+  "author": "DoraPDF",
+  "homepage": "https://dorapdf.com",
+  "main": "main.js",
+  "private": true
+}

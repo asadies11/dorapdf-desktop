@@ -1,0 +1,67 @@
+{
+  "name": "dorapdf-desktop",
+  "productName": "DoraPDF",
+  "version": "1.0.1",
+  "description": "DoraPDF desktop: 160+ PDF, image and file tools that work offline.",
+  "author": {
+    "name": "DoraPDF",
+    "email": "info@dorapdf.com"
+  },
+  "homepage": "https://dorapdf.com",
+  "main": "main.js",
+  "build": {
+    "appId": "com.dorapdf.desktop",
+    "productName": "DoraPDF",
+    "electronVersion": "45.5.0",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false,
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "DoraPDF-Setup.exe",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DoraPDF"
+    },
+    "portable": {
+      "artifactName": "DoraPDF-Portable.exe"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "icon": "icon.png",
+      "executableName": "dorapdf-desktop",
+      "artifactName": "DoraPDF-linux-${arch}.${ext}"
+    },
+    "appImage": {
+      "artifactName": "DoraPDF-linux-x86_64.AppImage"
+    },
+    "deb": {
+      "artifactName": "DoraPDF-linux-amd64.deb",
+      "maintainer": "DoraPDF <info@dorapdf.com>"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "asadies11",
+        "repo": "dorapdf-desktop"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron-builder": "^25.1.8"
+  },
+  "repository": "https://github.com/asadies11/dorapdf-desktop"
+}

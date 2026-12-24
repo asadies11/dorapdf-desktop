@@ -1,0 +1,53 @@
+/* DoraPDF Android — phone layout + profile sheet */
+html.is-android { -webkit-tap-highlight-color: transparent; }
+.da-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  font: 700 12px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap;
+  border: 1px solid rgba(255,255,255,.16); color: #f3eefc; background: rgba(255,255,255,.06); }
+.da-badge i { width: 7px; height: 7px; border-radius: 50%; background: #a79fb8; }
+.da-badge.max { border-color: rgba(255,46,136,.55); background: linear-gradient(110deg, rgba(255,46,136,.22), rgba(155,60,255,.22)); }
+.da-badge.max i { background: #ff6fa5; box-shadow: 0 0 10px #ff6fa5; }
+.da-badge.float { position: fixed; right: 12px; top: 12px; z-index: 9000; }
+
+.da-sheet { position: fixed; inset: 0; z-index: 99999; background: rgba(5,3,8,.6); display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; transition: opacity .2s; }
+.da-sheet.on { opacity: 1; }
+.da-card { width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; background: #150e1c; color: #f6f0fa;
+  border: 1px solid rgba(255,255,255,.09); border-radius: 24px 24px 0 0; padding: 18px 20px 22px;
+  font-family: "Space Grotesk", system-ui, sans-serif; transform: translateY(30px); transition: transform .25s; }
+.da-sheet.on .da-card { transform: none; }
+.da-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.da-plan { padding: 6px 12px; border-radius: 999px; font-size: 13px; background: rgba(255,255,255,.08); }
+.da-plan.max { background: linear-gradient(110deg, #ff2e88, #9b3cff); }
+.da-x { background: none; border: 0; color: #a79bb3; font-size: 20px; padding: 6px; }
+.da-card h3 { font-size: 22px; margin: 6px 0 4px; }
+.da-card p { color: #b8acc4; font-size: 14px; margin: 0 0 12px; line-height: 1.5; }
+.da-list { margin: 0 0 14px; padding-left: 18px; color: #d9cfe3; font-size: 14px; line-height: 1.8; }
+.da-btn { display: block; width: 100%; padding: 14px; margin: 8px 0 0; border: 0; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(110deg, #ff2e88, #9b3cff); color: #fff; font: 700 15px system-ui, sans-serif; }
+.da-btn.g { background: #2a2033; }
+.da-btn:disabled { opacity: .6; }
+.da-link { display: block; margin: 14px auto 0; background: none; border: 0; color: #a79bb3; text-decoration: underline; font-size: 13px; }
+.da-sep { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; color: #7f7390; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+.da-sep:before, .da-sep:after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.09); }
+#daKey { width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12);
+  background: #0e0914; color: #fff; font: 600 15px ui-monospace, monospace; letter-spacing: .04em; text-align: center; }
+.da-msg { min-height: 18px; margin-top: 8px; font-size: 13px; color: #ff9db0; }
+.da-msg.ok { color: #7ef0b5; }
+.da-rows { border: 1px solid rgba(255,255,255,.09); border-radius: 14px; overflow: hidden; margin: 6px 0 14px; }
+.da-rows div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; font-size: 13px; border-top: 1px solid rgba(255,255,255,.06); }
+.da-rows div:first-child { border-top: 0; }
+.da-rows span { color: #a79bb3; } .da-rows b { text-align: right; word-break: break-all; }
+.mono { font-family: ui-monospace, monospace; }
+.da-pack { border: 1px solid rgba(255,46,136,.25); background: rgba(255,46,136,.05); border-radius: 14px; padding: 12px; margin-bottom: 6px; }
+.da-pack p { margin: 4px 0 8px; font-size: 13px; }
+.da-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.da-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff2e88, #9b3cff); transition: width .3s; }
+.da-note { font-size: 12px; color: #a79bb3; margin-top: 6px; word-break: break-all; }
+.da-foot { margin-top: 16px; text-align: center; font-size: 12px; color: #7f7390; }
+.da-foot a { color: #ff8fc4; text-decoration: underline; }
+
+#da-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 99998; display: flex; gap: 10px; align-items: center;
+  max-width: calc(100vw - 24px); padding: 11px 14px; border-radius: 14px; background: #1d1426; color: #f3eefc;
+  border: 1px solid rgba(255,255,255,.12); box-shadow: 0 10px 30px rgba(0,0,0,.45); font: 500 13px/1.35 system-ui, sans-serif; transition: opacity .35s; }
+#da-toast.out { opacity: 0; }
+#da-toast button { background: none; border: 0; color: #ff8fc4; font-weight: 700; font-size: 13px; padding: 4px 2px; }

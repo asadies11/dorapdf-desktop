@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.dorapdf.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.dorapdf.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+        // AdMob: Google's public TEST ids until the real ones are added (see README)
+        manifestPlaceholders = [admobAppId: (project.findProperty('ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713')]
+        buildConfigField 'String', 'ADMOB_BANNER', '"' + (project.findProperty('ADMOB_BANNER') ?: 'ca-app-pub-3940256099942544/6300978111') + '"'
+        buildConfigField 'String', 'ADMOB_INTERSTITIAL', '"' + (project.findProperty('ADMOB_INTERSTITIAL') ?: 'ca-app-pub-3940256099942544/1033173712') + '"'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            storeFile file(project.findProperty('KEYSTORE') ?: '../dorapdf-release.jks')
+            storePassword project.findProperty('KEYSTORE_PASS') ?: ''
+            keyAlias 'dorapdf'
+            keyPassword project.findProperty('KEYSTORE_PASS') ?: ''
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress += ['wasm', 'onnx', 'gz'] }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:23.2.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.annotation:annotation:1.8.0'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.77'
+}
