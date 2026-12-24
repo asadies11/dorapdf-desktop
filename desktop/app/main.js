@@ -252,7 +252,9 @@ function createWindow() {
     icon: path.join(SITE, 'favicon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: false },
   });
-  win.once('ready-to-show', () => { if (!RECORD) win.show(); });
+  const me = win;
+  win.once('ready-to-show', () => { if (!RECORD && !me.isDestroyed()) me.show(); });
+  win.on('closed', () => { if (win === me) win = null; });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
@@ -319,7 +321,13 @@ function buildMenu() {
 }
 
 if (!RECORD && !app.requestSingleInstanceLock()) app.quit();
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+// Opening DoraPDF again while it runs: show the existing window, or make a new one if it was closed.
+app.on('second-instance', () => {
+  if (!app.isReady()) return;
+  if (!win || win.isDestroyed()) { createWindow(); return; }
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+});
 
 app.whenReady().then(async () => {
   bundled = new Mirror(BUNDLED, RECORD);
@@ -385,4 +393,10 @@ app.whenReady().then(async () => {
   }
 });
 
-app.on('window-all-closed', () => { userCache && userCache.flush(); app.quit(); });
+app.on('window-all-closed', () => {
+  try { userCache && userCache.flush(); } catch (e) {}
+  app.quit();
+  // never leave a hidden DoraPDF running in the background (it would block the next start)
+  setTimeout(() => app.exit(0), 2000).unref();
+});
+process.on('uncaughtException', (e) => { console.error('[main]', e); });
