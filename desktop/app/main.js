@@ -249,7 +249,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1380, height: 880, minWidth: 900, minHeight: 600,
     backgroundColor: '#0b0710', title: 'DoraPDF', autoHideMenuBar: true, show: false,
-    icon: path.join(SITE, 'favicon-512.png'),
+    icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: false },
   });
   const me = win;

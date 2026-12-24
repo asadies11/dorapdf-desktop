@@ -22,7 +22,7 @@
         "portable"
       ],
       "signAndEditExecutable": false,
-      "icon": "icon.png"
+      "icon": "../dora.ico"
     },
     "nsis": {
       "oneClick": true,
@@ -30,7 +30,9 @@
       "artifactName": "DoraPDF-Setup.exe",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "DoraPDF"
+      "shortcutName": "DoraPDF",
+      "installerIcon": "../dora.ico",
+      "uninstallerIcon": "../dora.ico"
     },
     "portable": {
       "artifactName": "DoraPDF-Portable.exe"
@@ -61,7 +63,8 @@
     ]
   },
   "devDependencies": {
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
   },
   "repository": "https://github.com/asadies11/dorapdf-desktop"
 }
