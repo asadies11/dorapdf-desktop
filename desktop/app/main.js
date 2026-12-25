@@ -294,7 +294,7 @@ async function showLicenseDialog() {
     type: 'info', title: 'DoraPDF license', message: s.state === 'ok' ? 'DoraPDF is active ✓' : 'DoraPDF is not active',
     detail, buttons: ['OK', 'Renew / manage', 'Deactivate this computer'], cancelId: 0, defaultId: 0,
   });
-  if (response === 1) shell.openExternal(s.renewUrl || license.BUY_URL);
+  if (response === 1 && win && !win.isDestroyed()) win.loadURL('app://dorapdf/_license/?renew=1');
   if (response === 2) {
     const c = await dialog.showMessageBox(win, { type: 'warning', buttons: ['Cancel', 'Deactivate'], cancelId: 0, defaultId: 0,
       title: 'Deactivate', message: 'Deactivate DoraPDF on this computer?',
@@ -405,6 +405,9 @@ app.whenReady().then(async () => {
   ipcMain.handle('dora:lic:refresh', () => license.refresh());
   ipcMain.handle('dora:lic:enter', () => { if (license.status().state === 'ok') unlock(); });
   ipcMain.handle('dora:lic:dialog', () => showLicenseDialog());
+  ipcMain.handle('dora:lic:payinfo', () => license.payInfo());
+  ipcMain.handle('dora:lic:buy', (_e, b) => license.buy(b || {}));
+  ipcMain.handle('dora:lic:claim', (_e, id) => license.claimStatus(id));
 
   licensed = SKIP_LICENSE || license.status().state === 'ok';
   buildMenu();

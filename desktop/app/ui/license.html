@@ -9,7 +9,7 @@
 :root{--bg:#0b0710;--card:#150e1c;--line:rgba(255,255,255,.1);--text:#f6f0fa;--mute:#a79bb3;--pink:#ff2e88;--violet:#9b3cff;--lime:#c8ff6a;--warn:#ffb03d}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;user-select:none}
+body{background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;display:grid;place-items:center;overflow-y:auto;padding:24px 0;user-select:none}
 body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(closest-side at 30% 30%,rgba(255,46,136,.28),transparent 70%),radial-gradient(closest-side at 70% 65%,rgba(155,60,255,.24),transparent 70%);filter:blur(50px);z-index:-1;animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(4%,-3%) scale(1.08)}}
 .card{width:min(520px,92vw);padding:38px 36px 30px;border-radius:28px;background:linear-gradient(170deg,rgba(28,18,38,.92),rgba(14,9,20,.92));border:1px solid var(--line);box-shadow:0 40px 100px -30px #000,0 0 0 1px rgba(255,46,136,.08) inset;backdrop-filter:blur(14px);text-align:center;animation:in .6s cubic-bezier(.2,1.2,.3,1)}
@@ -41,6 +41,11 @@ input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,46,136,.18)}
 .busy .spin{display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
+input.f{margin-top:12px;padding:13px 16px;font:500 15px "Space Grotesk",sans-serif;letter-spacing:0;text-align:left;text-transform:none}
+.seg{display:flex;gap:8px;margin-top:18px}.seg button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:600 14px "Space Grotesk";cursor:pointer}.seg button.on{border-color:var(--pink);background:rgba(255,46,136,.12)}
+ol.steps{text-align:left;margin:16px 0 0 20px;color:var(--mute);font-size:14px;line-height:1.6}ol.steps b{color:var(--text)}ol.steps code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;color:var(--text);user-select:text}ol.steps a{color:#ff8fc4;cursor:pointer;text-decoration:underline}
+.chk{display:flex;gap:9px;align-items:flex-start;text-align:left;font-size:12.5px;color:var(--mute);margin-top:14px;line-height:1.5;cursor:pointer}.chk input{width:auto;margin:3px 0 0}.chk a{color:#ff8fc4;cursor:pointer}
+.shot{width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1.5px dashed #3a2e46;background:transparent;color:var(--text);font:500 14px "Space Grotesk";cursor:pointer}
 </style>
 </head>
 <body>
@@ -63,8 +68,26 @@ input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,46,136,.18)}
 
   <div id="buyBox">
     <div class="sep">Don’t have a key?</div>
-    <button class="btn g" id="buy">Get DoraPDF — <span class="pz">$9.99</span></button>
-    <div class="price"><span><b class="pz">$9.99</b> for <em class="pp" style="font-style:normal">3 months</em></span><span>works offline on 2 devices</span></div>
+    <button class="btn g" id="buy">Get a license key — <span class="pz">$9.99</span> / <em class="pp" style="font-style:normal">3 months</em></button>
+    <div class="price"><span>Pay right here in the app</span><span>works offline on 2 computers</span></div>
+  </div>
+
+  <div id="payBox" hidden>
+    <div class="seg"><button class="on" data-m="nayapay">NayaPay (Pakistan)</button><button data-m="payoneer" id="mPyn">Card / Payoneer</button></div>
+    <ol class="steps" id="stN"><li>Send <b id="pkr">Rs 2799</b> (<span class="pz">$9.99</span>, <span class="pp">3 months</span>) by NayaPay to <code id="acc">03134768757 · Asad Masroor</code></li><li>Enter the transaction ID and attach the payment screenshot.</li><li>Your payment approval is pending until we confirm it (usually within a few hours). Then your license key is emailed to you.</li></ol>
+    <ol class="steps" id="stP" hidden><li>Card / Payoneer plan: <b id="pynTxt">USD 20 for 6 months</b> (Payoneer payments start at $20). Pay on the <a id="pynLink">secure payment page</a>.</li><li>Enter the payment reference and attach a screenshot.</li><li>Your payment approval is pending until we confirm it. Then your license key is emailed to you.</li></ol>
+    <input class="f" id="pEmail" type="email" placeholder="Your email (your license key is sent here)" autocomplete="email">
+    <input class="f" id="pTid" placeholder="NayaPay transaction ID (10 to 12 characters)" autocomplete="off">
+    <input class="f" id="pRef" placeholder="Referral code (optional)" autocomplete="off">
+    <input type="file" id="pShotIn" accept="image/*" hidden><button class="shot" id="pShot" type="button">📷 Attach payment screenshot (required)</button>
+    <label class="chk"><input type="checkbox" id="pAgree"><span>I understand DoraPDF Desktop is a paid plan for my own use on up to 2 computers. If I stop paying, the app locks until I renew (my files are never touched). Payments are not refundable once the key is issued. I agree to the <a id="pTerms">Terms</a>.</span></label>
+    <button class="btn" id="pSend"><span class="spin"></span><span>Submit payment</span></button>
+    <button class="btn g" id="pBack">Back</button>
+  </div>
+
+  <div id="pendBox" hidden>
+    <button class="btn g" id="pendCheck"><span class="spin"></span><span>Check approval now</span></button>
+    <button class="btn g" id="pendKey">I have my license key</button>
   </div>
 
   <div class="foot">160+ PDF &amp; file tools · your files never leave your computer<br>
@@ -93,6 +116,7 @@ function paint(s, note) {
   $('keyBox').hidden = expired || clock;
   $('renewBox').hidden = !expired;
   $('buyBox').hidden = expired || clock;
+  $('payBox').hidden = true; $('pendBox').hidden = true;
   if (expired) {
     $('title').textContent = 'Your plan has ended';
     $('lead').textContent = `DoraPDF was paid until ${fmt(s.paidUntil)}. Renew for ${PRICE.txt} to unlock all tools again — your files and settings are safe.`;
@@ -101,6 +125,7 @@ function paint(s, note) {
     $('lead').textContent = s.message;
   } else {
     $('title').textContent = 'Activate DoraPDF';
+    $('lead').textContent = 'Enter the license key from your email. You only need internet for this step — after that DoraPDF works offline.';
     if (s.key) $('key').value = s.key;
   }
   if (note) show(note.text, note.kind);
@@ -127,8 +152,76 @@ $('recheck').onclick = () => withBusy($('recheck'), async () => {
   if (s.state === 'ok') { show('Renewed ✓ Opening DoraPDF…', 'ok'); setTimeout(() => L.enter(), 700); }
   else show(s.serverMessage || 'We couldn’t see a renewal yet. If you just paid, wait a minute and try again.', 'warn');
 });
-$('renew').onclick = () => L.open(st.renewUrl || st.buyUrl);
-$('buy').onclick = () => L.open(st.buyUrl);
+$('renew').onclick = () => openPay(st.key || '');
+$('buy').onclick = () => openPay('');
+
+/* ---------- buy / renew inside the app: payment → approval pending → key by email ---------- */
+let PAYI = { nayapay: '03134768757 · Asad Masroor', pkr: 2799, pyn: { pay: 'https://link.payoneer.com/Token?t=58CE5A34B9F54EEB9EA37BB2A2F16563&src=pl', usd: 20, days: 180, label: '6 months' } };
+let method = 'nayapay', shot = '', renewKey = '';
+const CL = { get: () => { try { return JSON.parse(localStorage.getItem('dpClaim') || 'null'); } catch { return null; } }, set: (v) => { try { v ? localStorage.setItem('dpClaim', JSON.stringify(v)) : localStorage.removeItem('dpClaim'); } catch {} } };
+L.payInfo && L.payInfo().then((j) => { if (j && j.pkr) { PAYI = { ...PAYI, ...j, pyn: j.pyn || PAYI.pyn }; fillPay(); } }).catch(() => {});
+function fillPay() {
+  $('pkr').textContent = 'Rs ' + PAYI.pkr; $('acc').textContent = PAYI.nayapay;
+  $('pynTxt').textContent = 'USD ' + PAYI.pyn.usd + ' for ' + PAYI.pyn.label;
+  $('mPyn').hidden = !(PAYI.pyn && PAYI.pyn.pay);
+}
+function setMethod(m) {
+  method = m; document.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  $('stN').hidden = m !== 'nayapay'; $('stP').hidden = m === 'nayapay';
+  $('pTid').placeholder = m === 'nayapay' ? 'NayaPay transaction ID (10 to 12 characters)' : 'Payoneer payment ID / reference';
+}
+document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => setMethod(b.dataset.m));
+function openPay(key) {
+  renewKey = key || ''; fillPay(); setMethod('nayapay'); show('');
+  $('title').textContent = renewKey ? 'Renew DoraPDF' : 'Get your license key';
+  $('lead').textContent = renewKey ? `Pay for ${PRICE.txt} more. After we approve it, your plan is extended and the app unlocks again.` : `${PRICE.txt} · works offline on 2 computers. Pay here, and after we approve your payment the license key comes to your email.`;
+  ['keyBox', 'buyBox', 'renewBox', 'pendBox'].forEach((id) => $(id).hidden = true); $('payBox').hidden = false;
+  if (!$('pEmail').value && st.email) $('pEmail').value = st.email;
+}
+$('pBack').onclick = () => { if (st.state === 'ok') return L.enter(); paint(st); show(''); };
+$('pynLink').onclick = () => L.open(PAYI.pyn.pay);
+$('pTerms').onclick = () => L.open('https://dorapdf.com/terms/');
+$('pShot').onclick = () => $('pShotIn').click();
+$('pShotIn').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { const i = new Image(); i.onload = () => { const k = Math.min(1, 1400 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); shot = c.toDataURL('image/jpeg', .8); $('pShot').textContent = '✓ Screenshot attached'; $('pShot').style.borderColor = '#c8ff6a'; }; i.onerror = () => { $('pShot').textContent = '⚠️ Could not read that picture'; }; i.src = r.result; };
+  r.readAsDataURL(f); };
+$('pSend').onclick = () => withBusy($('pSend'), async () => {
+  const email = $('pEmail').value.trim(), txn = $('pTid').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return show('Enter your email. Your license key is sent there.');
+  if (!txn) return show('Enter the transaction ID.');
+  if (method === 'nayapay' && !/^[A-Z0-9]{10,12}$/i.test(txn.replace(/[\s-]/g, ''))) return show('Enter the 10 to 12 character transaction ID from your NayaPay receipt.');
+  if (!shot) return show('Attach the payment screenshot.');
+  if (!$('pAgree').checked) return show('Please tick the box to accept the terms.');
+  show('');
+  const r = await L.buy({ email, txn, method, shot, key: renewKey, ref: $('pRef').value.trim() });
+  if (!r || !r.ok) return show((r && (r.message || r.error)) || 'Could not send. Try again.');
+  CL.set({ id: r.id, email, renew: !!renewKey, at: Date.now() });
+  pendingView();
+});
+function pendingView(note) {
+  const c = CL.get(); if (!c) return;
+  ['keyBox', 'buyBox', 'renewBox', 'payBox'].forEach((id) => $(id).hidden = true); $('pendBox').hidden = false;
+  $('title').textContent = 'Payment approval pending';
+  $('lead').textContent = `Thanks! We received your payment details. Your payment approval is pending. After confirmation (usually within a few hours) you'll get your license key by email at ${c.email}${c.renew ? ' and your plan is extended' : ''}.`;
+  $('pendKey').textContent = st.state === 'ok' ? 'Back to DoraPDF' : 'I have my license key';
+  show(note || 'You can close DoraPDF. This page checks again every minute while it is open.', 'warn');
+}
+async function checkClaim(manual) {
+  const c = CL.get(); if (!c) return;
+  const r = await L.claim(c.id);
+  if (r && r.status === 'approved') {
+    CL.set(null);
+    if (c.renew) { const s = await L.refresh(); if (s.state === 'ok') { show('Payment approved ✓ Your plan is renewed. Opening DoraPDF…', 'ok'); setTimeout(() => L.enter(), 900); return; } }
+    paint({ ...st, state: 'activate' });
+    if (r.key) $('key').value = r.key;
+    show(`Payment approved ✓ Your license key was emailed to ${c.email}${r.key ? ' and is filled in below' : ''}. Click Activate.`, 'ok');
+  } else if (r && r.status === 'rejected') {
+    CL.set(null); paint(st); show('We could not confirm that payment. Please check the transaction ID or contact hello@dorapdf.com.');
+  } else if (manual) show(r && r.error === 'offline' ? r.message : 'Still pending. We will email your key as soon as the payment is confirmed.', 'warn');
+}
+$('pendCheck').onclick = () => withBusy($('pendCheck'), () => checkClaim(true));
+$('pendKey').onclick = () => { if (st.state === 'ok') return L.enter(); paint({ ...st, state: 'activate' }); show(''); $('key').focus(); };
+setInterval(() => checkClaim(false), 60000);
 $('other').onclick = () => { paint({ ...st, state: 'activate' }); $('key').value = ''; $('key').focus(); show(''); };
 $('help').onclick = () => L.open('mailto:hello@dorapdf.com?subject=DoraPDF%20Desktop%20license&body=Computer%20ID:%20' + (st.device || ''));
 
@@ -139,7 +232,7 @@ $('help').onclick = () => L.open('mailto:hello@dorapdf.com?subject=DoraPDF%20Des
     const r = await L.refresh();
     if (r.state === 'ok') L.enter();
   }
-  $('key').focus();
+  if (CL.get()) { pendingView(); checkClaim(false); } else if (s.state === 'ok' && /renew=1/.test(location.search)) openPay(s.key); else $('key').focus();
 })();
 </script>
 </body>

@@ -7,8 +7,8 @@ android {
         applicationId 'com.dorapdf.app'
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName '1.2.0'
+        versionCode 6
+        versionName '1.2.3'
         // AdMob: Google's public TEST ids until the real ones are added (see README)
         manifestPlaceholders = [admobAppId: (project.findProperty('ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713')]
         // true for the dorapdf.com APK (updates itself); set false for the Google Play build

@@ -32,9 +32,9 @@
   addEventListener('online', paintBadge); addEventListener('offline', paintBadge);
   badge.onclick = function () { openSheet(); };
 
-  var PAY = { nayapay: '03134768757 · Asad Masroor', pkr: 1399, payoneer: '' };
+  var PAY = { nayapay: '03134768757 · Asad Masroor', pkr: 1399, payoneer: '', pyn: { pay: 'https://link.payoneer.com/Token?t=5963285F61D741868332039CA323DAC2&src=pl', usd: 20, days: 365, label: '12 months' } };
   fetch('https://api.dorapdf.com/app/pay-info', { cache: 'no-store' }).then(function (r) { return r.json(); })
-    .then(function (j) { if (j && j.usd > 0) { PRICE = { usd: j.usd, days: j.days }; PAY = j; if (sheet) render(); } }).catch(function () {});
+    .then(function (j) { if (j && j.usd > 0) { PRICE = { usd: j.usd, days: j.days }; if (!j.pyn) j.pyn = PAY.pyn; PAY = j; if (sheet) render(); } }).catch(function () {});
 
   // ---------- profile sheet
   var sheet = null, packMsg = '';
@@ -69,7 +69,7 @@
       body += '<h3>' + (expired ? 'Your Max plan has ended' : 'Get Max') + '</h3>' +
         '<p>' + (expired ? 'Renew to use DoraPDF offline again, with no ads.' : 'Free works online with ads. <b>Max</b> works offline and has no ads.') + '</p>' +
         '<ul class="da-list"><li>All 160+ tools without internet</li><li>No ads</li><li>One key works on 2 Android devices</li></ul>' +
-        '<button class="da-btn" id="daBuy">' + (expired ? 'Renew Max · ' : 'Get Max · ') + p + '</button>' +
+        '<button class="da-btn" id="daBuy">' + (expired ? 'Renew Max · ' : 'Get Max (No ads) · ') + p + '</button>' +
         '<div class="da-sep">Have a key?</div>' +
         '<input id="daKey" placeholder="DORA-XXXX-XXXX-XXXX-XXXX" maxlength="29" autocomplete="off" spellcheck="false" value="' + esc(st.key || '') + '">' +
         '<div class="da-msg" id="daMsg">' + esc(st.message && st.key ? st.message : '') + '</div>' +
@@ -84,7 +84,7 @@
     if (q('daBuy')) q('daBuy').onclick = function () { renderPay(st.state === 'expired' && st.key ? st.key : ''); };
     if (q('daRenew')) q('daRenew').onclick = function () { renderPay(st.key || ''); };
     var pend = pending();
-    if (pend && q('daPend')) q('daPend').textContent = '⏳ Your payment is being checked. Max turns on here by itself when it is confirmed.';
+    if (pend && q('daPend')) q('daPend').textContent = '⏳ Your payment approval is pending. After confirmation your license key is emailed to you and Max turns on here by itself.';
     if (q('daKey')) q('daKey').oninput = function (e) {
       var v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^DORA/, '').slice(0, 16);
       e.target.value = v ? 'DORA-' + v.match(/.{1,4}/g).join('-') : '';
@@ -140,9 +140,9 @@
     var email = ''; try { email = localStorage.getItem('daEmail') || ''; } catch (e) {}
     c.innerHTML = '<div class="da-top"><b class="da-plan max">Max</b><button class="da-x" aria-label="Close">✕</button></div>' +
       '<h3>' + (renewKey ? 'Renew Max' : 'Get Max') + ' · $' + esc(PRICE.usd) + '</h3><p>' + per(PRICE.days) + ' · offline tools, no ads, 2 Android devices. No new download: Max turns on in this app.</p>' +
-      (PAY.payoneer ? '<div class="da-seg"><button class="on" data-m="nayapay">NayaPay (Pakistan)</button><button data-m="payoneer">Card / Payoneer</button></div>' : '') +
+      (PAY.pyn && PAY.pyn.pay ? '<div class="da-seg"><button class="on" data-m="nayapay">NayaPay (Pakistan)</button><button data-m="payoneer">Card / Payoneer</button></div>' : '') +
       '<ol class="da-steps" id="daStN"><li>Send <b>Rs ' + esc(PAY.pkr) + '</b> by NayaPay to <b class="mono">' + esc(PAY.nayapay) + '</b></li><li>Enter the transaction ID and attach the payment screenshot.</li><li>We confirm within a few hours. Max turns on here by itself and your key is emailed.</li></ol>' +
-      '<ol class="da-steps" id="daStP" hidden><li>Pay <b>USD ' + esc(PRICE.usd) + '</b> on the <a id="daPyn">secure payment page</a>.</li><li>Enter the payment reference and attach a screenshot.</li><li>We confirm within a few hours. Max turns on here by itself.</li></ol>' +
+      '<ol class="da-steps" id="daStP" hidden><li>Card / Payoneer plan: <b>USD ' + esc(PAY.pyn.usd) + ' for ' + esc(PAY.pyn.label) + '</b> (Payoneer payments start at $20). Pay on the <a id="daPyn">secure payment page</a>.</li><li>Enter the payment reference and attach a screenshot.</li><li>We confirm within a few hours. Max turns on here by itself.</li></ol>' +
       '<input class="da-in" id="daEmail" type="email" placeholder="Your email (we send your key here)" value="' + esc(email) + '" autocomplete="email">' +
       '<input class="da-in" id="daTid" placeholder="NayaPay transaction ID (10 to 12 characters)" autocomplete="off">' +
       '<input type="file" id="daShotIn" accept="image/*" hidden><button class="da-btn g" id="daShot" type="button">📷 Attach payment screenshot</button>' +
@@ -152,7 +152,7 @@
     c.querySelector('.da-x').onclick = closeSheet;
     q('daBack').onclick = render;
     q('daTerms').onclick = function () { D.open('https://dorapdf.com/terms/'); };
-    if (q('daPyn')) q('daPyn').onclick = function () { if (PAY.payoneer) D.open(PAY.payoneer); };
+    if (q('daPyn')) q('daPyn').onclick = function () { if (PAY.pyn && PAY.pyn.pay) D.open(PAY.pyn.pay); };
     c.querySelectorAll('.da-seg button').forEach(function (b) { b.onclick = function () {
       method = b.dataset.m; c.querySelectorAll('.da-seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
       q('daStN').hidden = method !== 'nayapay'; q('daStP').hidden = method === 'nayapay';
@@ -175,7 +175,7 @@
         var j = await r.json();
         if (!r.ok || !j.ok) throw new Error(j.error || 'Could not send. Please try again.');
         try { localStorage.setItem('daEmail', em); localStorage.setItem('daClaim', JSON.stringify({ id: j.id, at: Date.now() })); } catch (e) {}
-        c.innerHTML = '<div class="da-top"><b class="da-plan max">Max</b><button class="da-x" aria-label="Close">✕</button></div><h3>Payment received ✓</h3><p>' + esc(j.message) + '</p><button class="da-btn" id="daOk">OK</button>';
+        c.innerHTML = '<div class="da-top"><b class="da-plan max">Max</b><button class="da-x" aria-label="Close">✕</button></div><h3>Payment approval pending</h3><p>' + esc(j.message || 'Payment received. Your payment approval is pending. After confirmation you will get your license key by email.') + '</p><button class="da-btn" id="daOk">OK</button>';
         c.querySelector('.da-x').onclick = closeSheet; c.querySelector('#daOk').onclick = closeSheet;
         startPoll();
       } catch (e) { b.disabled = false; b.textContent = 'Submit payment'; m.textContent = e.message; }
@@ -233,6 +233,16 @@
   }
   addEventListener('hashchange', function () { setTimeout(function () { starBtn(); myTools(); }, 50); });
   setTimeout(function () { starBtn(); myTools(); }, 300);
+
+  // ---------- daily "app opened" ping for the owner's stats (device hash, plan, version; no files, no personal data)
+  try {
+    var pd = new Date().toISOString().slice(0, 10);
+    if (navigator.onLine && localStorage.getItem('daPing') !== pd) {
+      fetch('https://api.dorapdf.com/app/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product: 'android', device: st.device, plan: isMax() ? 'max' : 'free', version: D.info().version }) })
+        .then(function (r) { if (r.ok) localStorage.setItem('daPing', pd); }).catch(function () {});
+    }
+  } catch (e) {}
 
   // ---------- update check: tap Update → downloads inside the app → Android asks to install
   function checkUpdate(manual) {

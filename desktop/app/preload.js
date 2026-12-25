@@ -14,5 +14,8 @@ contextBridge.exposeInMainWorld('doraDesktop', {
     enter: () => ipcRenderer.invoke('dora:lic:enter'),
     dialog: () => ipcRenderer.invoke('dora:lic:dialog'),
     open: (url) => ipcRenderer.invoke('dora:open', url),
+    payInfo: () => ipcRenderer.invoke('dora:lic:payinfo'),
+    buy: (b) => ipcRenderer.invoke('dora:lic:buy', b),
+    claim: (id) => ipcRenderer.invoke('dora:lic:claim', id),
   },
 });

@@ -112,6 +112,19 @@ async function refresh() {
   return { ...status(), serverMessage: r.error && r.error !== 'offline' ? r.message : undefined };
 }
 
+// ---------------------------------------------------------------- in-app purchase (NayaPay / Payoneer)
+async function getJson(pathname) {
+  try { const r = await net.fetch(API + pathname, { bypassCustomProtocolHandlers: true, cache: 'no-store' }); return await r.json(); }
+  catch { return { error: 'offline', message: 'Could not reach DoraPDF. Check your internet connection and try again.' }; }
+}
+const payInfo = () => getJson('/app/pay-info?product=desktop');
+async function buy(b) {
+  const body = { product: 'desktop', email: String(b.email || ''), txn: String(b.txn || ''), method: b.method === 'payoneer' ? 'payoneer' : 'nayapay',
+    shot: String(b.shot || ''), key: String(b.key || ''), ref: String(b.ref || ''), device: deviceId(), os: process.platform, model: os.hostname().slice(0, 40) + ' · ' + app.getVersion() };
+  return call('/app/claim', body);
+}
+const claimStatus = (id) => getJson('/app/claim?id=' + encodeURIComponent(String(id || '')) + '&device=' + deviceId());
+
 async function deactivate() {
   const s = load();
   if (s.key) await call('/desktop/deactivate', { key: s.key, device: deviceId() });
@@ -119,4 +132,4 @@ async function deactivate() {
   return status();
 }
 
-module.exports = { status, activate, refresh, deactivate, deviceId, BUY_URL };
+module.exports = { status, activate, refresh, deactivate, deviceId, BUY_URL, payInfo, buy, claimStatus };
